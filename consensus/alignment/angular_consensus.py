@@ -44,6 +44,8 @@ def calculate_qw (trace):
         Returns:
             float: qw
         """
+    if trace<-1:
+        trace = -1
     return math.sqrt((1 + trace) / 4)
 
 def calculate_qx (R1, qw):
@@ -77,7 +79,10 @@ def calculate_trace2 (qx, qy, qz, qw):
         Formula:
             trace = 3 - 2*(qx² + qy² + qz²)
         """
-    return 3 - 2*(qx**2 + qy**2 + qz**2)
+    aux = 3 - 2*(qx**2 + qy**2 + qz**2)
+    if 2*(qx**2 + qy**2 + qz**2)>3:
+        print(aux)
+    return aux
 
 def quaternion_for_matrix(R1):
     """
@@ -157,6 +162,7 @@ def calculate_angle(scalar):
         Returns:
             float: angle in degrees.
     """
+    scalar = max(-1.0, min(1.0, scalar))
     return math.acos(scalar)*(180.0 / math.pi)
 
 def margin_of_angle_error(angle1, angle2):
@@ -200,7 +206,7 @@ def angle_between_matrices(R1, R2):
     return angule
 """
 '''
-# Recorremos de 2 en 2 (00, 1-1, 2-2, )
+# Iterate  2 by 2 (0-0, 1-1, 2-2)
 # Store error angles for batch evaluation
 def angular_consensus(matrices1):
     angles_error1 = []

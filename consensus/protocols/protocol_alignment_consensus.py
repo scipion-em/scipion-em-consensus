@@ -46,7 +46,7 @@ class outputs(Enum):
 
 class ProtAlignmentConsensus(EMProtocol):
     """
-    This protocol will print hello world in the console
+    Decir wue hace consenso de asignacion angular (lo q ve cuando le da a help)
     IMPORTANT: Classes names should be unique, better prefix them
     """
     _label = 'alignment consensus'
@@ -102,8 +102,8 @@ class ProtAlignmentConsensus(EMProtocol):
 
     def _initialize(self):
         # Compute matching TS id among coordinates
-        subtomoTsIds1 = self.inputSubtomos1.get().getTSIds()
-        subtomoTsIds2 = self.inputSubtomos2.get().getTSIds()
+        subtomoTsIds1 = self.inputSubtomos1.get().getCoordinates3D().getTSIds()
+        subtomoTsIds2 = self.inputSubtomos2.get().getCoordinates3D().getTSIds()
 
         self.presentTsIds = set(subtomoTsIds1) & set(subtomoTsIds2)
 
@@ -117,42 +117,38 @@ class ProtAlignmentConsensus(EMProtocol):
         self.inST1dict = {}
         self.inST2dict = {}
         for tsId in self.presentTsIds:
-            subtomos1 = [subtomo.clone() for subtomo in self.inputSubtomos1.get() if subtomo.getTsId() == tsId ]
-            subtomos2 = [subtomo.clone() for subtomo in self.inputSubtomos2.get() if subtomo.getTsId() == tsId ]
+            subtomos1 = [subtomo.clone() for subtomo in self.inputSubtomos1.get() if subtomo.getCoordinate3D().getTomoId() == tsId ]
+            subtomos2 = [subtomo.clone() for subtomo in self.inputSubtomos2.get() if subtomo.getCoordinate3D().getTomoId() == tsId ]
             self.inST1dict[tsId] = subtomos1
             self.inST2dict[tsId] = subtomos2
 
 
     def consensusStep(self, tsId):
-        #Introducir tu codigo
-        # inputSubtomos1 = self.inputSubtomos1.get()
-        # inputSubtomos2 = self.inputSubtomos2.get()
-
-        # print(self.inST1dict.keys())
-
         tm1List, coords1 = self.getTMandCoordinates(self.inST1dict[tsId])
         tm2List, coords2 = self.getTMandCoordinates(self.inST2dict[tsId])
-
-        # tm1List, coords1 = self.getTMandCoordinates(inputSubtomos1)
-        # tm2List, coords2 = self.getTMandCoordinates(inputSubtomos2)
 
         threshold = self.threshold.get()
         maxdist = 2 # 2 pixels of error to be considered the same coordinate
 
         self.consensus = {}
         coodsInTsId = []
+        coordsElemsSize = len(coords1)
+        msg = f'coords1 has {coordsElemsSize} coordinates'
+        #print(msg)
         for idx1, c1 in enumerate(coords1):
             c2, idx2 = self.findCoordInListOfCoords(c1, coords2, maxdist=maxdist)
-            #print(idx2)
-            if idx2:
-                #print(idx2)
+            if idx2>=0:
                 tm1 = tm1List[idx1]
                 tm2 = tm2List[idx2]
         
                 doAgree, M = angular_consensus(tm1, tm2, threshold)
+
                 if doAgree:
                     subtomo = self.inST1dict[tsId][idx1]
                     coodsInTsId.append(subtomo.getCoordinate3D())
+        coodsInTsIdSize = len(coodsInTsId)
+        msg2 = f'coodsInTsId {coodsInTsIdSize} coordinates'
+        #print(msg2)
         
         self.consensus[tsId] = coodsInTsId
 
@@ -166,30 +162,25 @@ class ProtAlignmentConsensus(EMProtocol):
         candidatesDist = []
         idx = None
         inputCoordArr = np.array(inputCoord)
-        
+        print('initial Coord')
+        print(inputCoord)
+        print('.-.-.-.-.-.-.-.-.-.')
         for idx, coord in enumerate(listCoords):
+            #print(coord)
             dist = np.linalg.norm(inputCoordArr-np.array(coord))
-            #print(inputCoordArr)
-            #print(np.array(coord))
             #print(dist)
-            #print('.-------.')
             #if idx >10:
             #    break
             if dist < maxdist:
+                #print('entro')
                 candidatesDist.append(dist)
                 candidatesCoords.append(coord)
                 idxCandidates.append(idx)
-        #print('.......')
-        #print(candidates)
-        #print(idxCandidates)
+
         if len(idxCandidates)>0:
-            print(candidatesDist)
             idx_aux = np.argmin(np.array(candidatesDist))
-            #print(idx)
             matchCoord = candidatesCoords[idx_aux]
-            # print(matchCoord)
-            # print(inputCoord)
-            # print('.......')
+
             idx = idxCandidates[idx_aux]
 
         return matchCoord, idx
@@ -209,6 +200,7 @@ class ProtAlignmentConsensus(EMProtocol):
             outCoords = self.createOutputSet()
             # The particle list is encoded in a .em file. Thus, it will be loaded and decoded.
             listcoords = self.consensus[tsId]
+            print(len(listcoords))
             for coord in listcoords:
                 outCoords.append(coord)
             outCoords.write()
@@ -226,6 +218,7 @@ class ProtAlignmentConsensus(EMProtocol):
 
             self._defineOutputs(**{OUTPUT_COORDINATES_NAME: outCoords})
             self._defineSourceRelation(self.inputSubtomos1, outCoords)
+            self._defineSourceRelation(self.inputSubtomos2, outCoords)
 
         return outCoords
     
