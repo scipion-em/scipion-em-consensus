@@ -1,101 +1,33 @@
-=======================
-Scipion template plugin
-=======================
+This plugin provide a set of consensus tools to use it within 
+Scipion <https://scipion-em.github.io/docs/release-3.0.0/index.html>_ framework.
 
-This is a template plugin for **scipion**
+Installation
+------------
 
-==========================
-Steps to adapt this plugin
-==========================
+You will need to use 3.0 <https://scipion-em.github.io/docs/release-3.0.0/docs/scipion-modes/how-to-install.html>_ 
+version of Scipion to be able to run these protocols. To install the plugin, you have two options:
 
-IMPORTANT: To simplify the instructions all the commands would refer to an hypothetical new plugin name called "coolem".
-Note that you must replace "coolem" by your plugin name.
-
-**Clone it:**
+a) Stable version:
 
 .. code-block::
 
-    git clone https://github.com/scipion-em/scipion-em-template.git scipion-em-coolem
+    scipion3 installp -p scipion-em-consensus
 
-**Reset the git repo**
+b) Developer's version
 
-.. code-block::
+    * download the repository from github:
 
-    cd scipion-em-coolem
-    rm -rf .git
-    git init
+    .. code-block::
 
-**Empty CHANGES.txt**
+        git clone -b devel https://github.com/scipion-em/scipion-em-consensus.git
 
-.. code-block::
+    * install:
 
-    rm CHANGES.txt && touch CHANGES.txt
+    .. code-block::
 
-**Rename "myplugin" to coolem**
+        scipion3 installp -p /path/to/scipion-em-consensus --devel
 
-.. code-block::
+Licensing
+---------
 
-    mv myplugin coolem
-    
-
-**Tidy up imports**
-
- IDE refactorization should rename at once the classes and the imports. Search in your IDE for "myplugin" and replace by *"coolem"*
-
-- coolem/protocols/protocol_hello_world.py:
- class MyPluginPrefixHelloWorld --> class CoolemPrefixHelloWorld
-
-- coolem/protocol/__init__.py:
- from .protocol_hello_world import MyPluginPrefixHelloWorld --> from .protocol_hello_world import CoolemPrefixHelloWorld
-
-- coolem/wizards/wizard_hello_world.py:
- _targets = [(MyPluginPrefixHelloWorld, ['message'])]  -->     _targets = [(CoolemPrefixHelloWorld, ['message'])]
- class MyPluginPrefixHelloWorldWizard --> class CoolemPrefixHelloWorldWizard
-
-- coolem/wizards/__init__.py:
- from .wizard_hello_world import MyPluginPrefixHelloWorldWizard  --> from .wizard_hello_world import CoolemPrefixHelloWorldWizard
-
-- protocols.conf: rename MyPluginPrefixHelloWorld --> CoolemPrefixHelloWorld
-
-
-- setup.py: Update almost all values: name, description, ... Be sure to update package data
-.. code-block::
-
-    package_data={  # Optional
-       'coolem': ['icon.png', 'protocols.conf'],
-    }
-
-  and the entry point
-.. code-block::
-
-    entry_points={
-        'pyworkflow.plugin': 'coolem = coolem'
-    }
-
-**Install the plugin in devel mode**
-
-.. code-block::
-
-    scipion3 installp -p /home/me/scipion-em-coolem --devel
-
-If installation fails, you can access pip options like:
-
-.. code-block::
-
-    scipion3 python -m pip ... (list, install, uninstall)
-    
-
-**Customize it**
-
-Replace icon.png with your logo and update the bibtex.py with your reference.
-
-Get rid of this content and keep the readme informative
-
-
-**Repository**
-
-To create the repository, following those guide depending the platform:
-
-- GitHub: https://docs.github.com/en/get-started/quickstart/create-a-repo
-- GitLab https://docs.gitlab.com/ee/user/project/repository/
-- Bitbucket https://support.atlassian.com/bitbucket-cloud/docs/create-a-git-repository/
+consensus software package is available under BSD-3-Clause license <https://opensource.org/license/BSD-3-Clause>_
